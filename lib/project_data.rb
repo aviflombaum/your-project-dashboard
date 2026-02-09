@@ -5,13 +5,14 @@ require "json"
 require "find"
 
 class ProjectData
-  attr_accessor :path, :name, :last_commit_date, :last_commit_message, :metadata
+  attr_accessor :path, :name, :last_commit_date, :last_commit_message, :metadata, :is_fork
 
   def initialize(path)
     @path = File.expand_path(path)
     @name = derive_name
     @metadata = {}
     @errors = []
+    @is_fork = false
     extract_git_data
     extract_metadata
   end
@@ -59,6 +60,10 @@ class ProjectData
     # Get git remote URL
     remote_url = run_git_command("config --get remote.origin.url")
     @metadata[:git_remote] = remote_url if remote_url && !remote_url.empty?
+
+    # Detect if this is a fork (has an "upstream" remote, which is the convention for forks)
+    upstream_url = run_git_command("config --get remote.upstream.url")
+    @is_fork = !upstream_url.nil?
   rescue => e
     @errors << "Git extraction error: #{e.message}"
   end

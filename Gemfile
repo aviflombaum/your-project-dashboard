@@ -62,5 +62,6 @@ group :development do
   gem "web-console"
 end
 
+gem "dotenv-rails"
 gem "kaminari"
 gem "kaminari-tailwind"
